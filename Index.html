@@ -1,0 +1,2516 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="figure">
+  <title>Sucesiones y progresiones: del paso a paso a la fórmula general</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..900&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Roboto+Mono:wght@100..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces */
+      --background: #ffffff;
+      --surface-container-low: #f7f7f7;
+      --surface-container: #f2f2f2;
+      --surface-container-high: #ececec;
+
+      /* Ink */
+      --on-surface: #121212;
+      --on-surface-variant: #5f5f5f;
+
+      /* Rules */
+      --outline: #8a8a8a;
+      --outline-variant: #e3e3e3;
+
+      /* Accents */
+      --primary: #121212;
+      --on-primary: #ffffff;
+      --primary-container: #e8e8e8;
+      --on-primary-container: #121212;
+      --secondary: #1f5fa8;
+      --tertiary: #b43c0b;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #e8590c;
+      --data-2: #2f6db5;
+      --data-3: #1b8a6b;
+      --data-4: #8e5bb5;
+      --data-context: #c4c4c4;
+
+      /* Semantic */
+      --positive: #136f4a;
+      --positive-bg: #edf7f2;
+      --warning: #9a5b00;
+      --error-bg: #fdf2f1;
+      --focus: #1f5fa8;
+
+      /* Fonts */
+      --font-headline: 'Schibsted Grotesk', sans-serif;
+      --font-body: 'Newsreader', serif;
+      --font-label: 'Roboto Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0;
+      --rounded-full: 0.25rem;
+
+      /* Effects */
+      --ink-rule: 1px solid var(--on-surface);
+      --ink-rule-thick: 2px solid var(--on-surface);
+      --hairline: 1px solid var(--outline-variant);
+      --grid-dash: 2 3;
+      --story-stroke: 3px;
+      --compare-stroke: 2px;
+      --context-stroke: 1.4px;
+      --bar-height: 6px;
+      --highlight-1: linear-gradient(transparent 58%, color-mix(in srgb, var(--data-1) 16%, var(--background)) 58%);
+      --highlight-2: linear-gradient(transparent 58%, color-mix(in srgb, var(--data-2) 16%, var(--background)) 58%);
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.5rem, 1.5rem + 4vw, 4.35rem);
+      --headline-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.45rem);
+      --subhead-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-shell {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+    }
+    .page-shell * { min-width: 0; }
+
+    /* Reading column vs breakout figure width */
+    .prose-col {
+      max-width: 65ch;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+      letter-spacing: -0.025em;
+      line-height: 1.08;
+    }
+
+    h1 {
+      font-size: var(--display-size);
+      font-weight: 800;
+      margin-top: var(--space-sm);
+      margin-bottom: var(--space-md);
+      max-width: 22ch;
+    }
+
+    h2 {
+      font-size: var(--headline-size);
+      font-weight: 700;
+      margin-bottom: var(--space-md);
+      max-width: 30ch;
+    }
+
+    h3 {
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+      margin-bottom: var(--space-sm);
+    }
+
+    p {
+      margin: 0 0 var(--space-md) 0;
+    }
+
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--tertiary);
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+
+    .kicker-neutral {
+      color: var(--on-surface-variant);
+    }
+
+    .deck {
+      font-family: var(--font-body);
+      font-style: italic;
+      font-size: clamp(1.15rem, 1.05rem + 0.45vw, 1.375rem);
+      line-height: 1.48;
+      color: var(--on-surface-variant);
+      max-width: 58ch;
+      margin-bottom: var(--space-xl);
+    }
+
+    .hl-1 {
+      background: var(--highlight-1);
+      color: var(--tertiary);
+      font-weight: 500;
+      padding: 0 2px;
+    }
+
+    .hl-2 {
+      background: var(--highlight-2);
+      color: var(--secondary);
+      font-weight: 500;
+      padding: 0 2px;
+    }
+
+    .mono {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Section rhythm */
+    .essay-section {
+      margin-top: var(--space-3xl);
+      padding-top: var(--space-xl);
+      border-top: var(--hairline);
+    }
+
+    .essay-header {
+      padding-bottom: var(--space-lg);
+      border-bottom: var(--ink-rule-thick);
+    }
+
+    /* Ink-ruled stat row */
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-lg);
+      margin-top: var(--space-xl);
+    }
+
+    .stat {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-sm);
+      border-radius: var(--rounded-lg);
+    }
+
+    .stat-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+
+    .stat-value {
+      font-family: var(--font-label);
+      font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+      line-height: 1.15;
+      margin: var(--space-xs) 0;
+    }
+
+    .stat-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+    }
+
+    .stat-delta-blue {
+      color: var(--secondary);
+    }
+
+    .stat-delta-neutral {
+      color: var(--on-surface-variant);
+    }
+
+    .stat-bar {
+      height: var(--bar-height);
+      background: var(--surface-container-high);
+      margin-top: var(--space-sm);
+      overflow: hidden;
+    }
+
+    .stat-bar > span {
+      display: block;
+      height: 100%;
+      background: var(--data-1);
+      transition: width var(--dur-long) var(--ease-out);
+    }
+
+    /* Figure / Visual blocks */
+    .figure-block {
+      margin: var(--space-xl) 0;
+    }
+
+    .figure-head {
+      margin-bottom: var(--space-md);
+    }
+
+    .chart-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+      margin-bottom: var(--space-xs);
+    }
+
+    .chart-sub, .source-line {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      line-height: 1.4;
+    }
+
+    .source-line {
+      margin-top: var(--space-sm);
+    }
+
+    /* Two-column asymmetric layout for interactive figure + explanation/controls */
+    .split-figure {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+      margin: var(--space-lg) 0;
+    }
+
+    .controls-aside {
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+      border-top: var(--ink-rule);
+    }
+
+    .method-aside {
+      background: var(--surface-container-low);
+      padding: var(--space-md) var(--space-lg);
+      border-left: 3px solid var(--on-surface);
+      margin: var(--space-lg) 0;
+      max-width: 65ch;
+    }
+
+    /* SVG chart containers */
+    .svg-stage {
+      width: 100%;
+      min-height: 240px;
+      position: relative;
+    }
+
+    .svg-stage-tall {
+      min-height: 320px;
+    }
+
+    svg.data-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    /* Chart SVG classes */
+    .series-context { stroke: var(--data-context); stroke-width: var(--context-stroke); fill: none; }
+    .series-compare { stroke: var(--data-2); stroke-width: var(--compare-stroke); fill: none; stroke-linejoin: round; stroke-linecap: round; }
+    .series-story { stroke: var(--data-1); stroke-width: var(--story-stroke); fill: none; stroke-linejoin: round; stroke-linecap: round; }
+    .series-story-end { fill: var(--data-1); }
+    .series-compare-end { fill: var(--data-2); }
+    .gridline { stroke: var(--outline-variant); stroke-width: 1; stroke-dasharray: var(--grid-dash); }
+    .baseline { stroke: var(--on-surface); stroke-width: 1; }
+    .tick-label { fill: var(--on-surface-variant); font-family: var(--font-label); font-size: 11px; }
+    .label-story { fill: var(--tertiary); font-family: var(--font-label); font-size: 12px; font-weight: 500; }
+    .label-compare { fill: var(--secondary); font-family: var(--font-label); font-size: 12px; font-weight: 500; }
+    .label-ink { fill: var(--on-surface); font-family: var(--font-label); font-size: 12px; font-weight: 500; }
+    .leader-line { stroke: var(--on-surface); stroke-width: 1; fill: none; }
+
+    /* Interactive Controls */
+    .control-group {
+      margin-bottom: var(--space-md);
+    }
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    label.field-label {
+      display: block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+
+    .dual-input-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 92px;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      height: 44px;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    input[type="number"], input[type="text"], select {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      background: var(--background);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    select {
+      padding-right: var(--space-lg);
+    }
+
+    input:focus-visible, select:focus-visible, button:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    input:disabled, button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    button {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.875rem;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 1px solid var(--primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-surface-variant);
+    }
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn-secondary {
+      background: var(--background);
+      color: var(--on-surface);
+      border: 1px solid var(--outline);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-container);
+    }
+
+    .btn-chip {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      border: 1px solid transparent;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+    }
+    .btn-chip:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .btn-chip[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Formula readout panels */
+    .formula-pair {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+
+    .formula-box {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-sm);
+    }
+
+    .formula-math {
+      font-family: var(--font-label);
+      font-size: 1rem;
+      margin: var(--space-xs) 0;
+      color: var(--on-surface);
+      overflow-x: auto;
+    }
+
+    /* Tables (Figure style: no vertical lines, no zebra fills) */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: var(--space-md) 0;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.data-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-sm) var(--space-sm);
+      border-bottom: var(--ink-rule);
+    }
+
+    table.data-table td {
+      font-family: var(--font-label);
+      font-size: 0.9rem;
+      padding: var(--space-sm) var(--space-sm);
+      border-bottom: var(--hairline);
+      color: var(--on-surface);
+    }
+
+    table.data-table th.num,
+    table.data-table td.num {
+      text-align: right;
+    }
+
+    table.data-table td.prose-cell {
+      font-family: var(--font-body);
+      font-size: 0.98rem;
+    }
+
+    /* Inline sequence strip */
+    .term-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin: var(--space-md) 0;
+    }
+
+    .term-pill {
+      background: var(--surface-container-low);
+      border-top: var(--ink-rule);
+      padding: var(--space-xs) var(--space-sm);
+      min-width: 64px;
+    }
+
+    .term-pill .idx {
+      display: block;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+    }
+
+    .term-pill .val {
+      display: block;
+      font-family: var(--font-label);
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+
+    .term-pill.is-interpolated {
+      background: color-mix(in srgb, var(--data-1) 10%, var(--background));
+      border-top-color: var(--data-1);
+    }
+    .term-pill.is-interpolated .val {
+      color: var(--tertiary);
+    }
+
+    /* Problems workshop */
+    .problems-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-xl) var(--space-lg);
+      margin-top: var(--space-lg);
+    }
+
+    .problem-item {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      container-type: inline-size;
+    }
+
+    .problem-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+
+    .problem-status {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .problem-status.is-solved {
+      color: var(--positive);
+      font-weight: 500;
+    }
+
+    .problem-actions {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    .feedback-msg {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-sm);
+      border-left: 3px solid transparent;
+      min-height: 1.5rem;
+    }
+    .feedback-msg.is-ok {
+      background: var(--positive-bg);
+      color: var(--positive);
+      border-left-color: var(--positive);
+    }
+    .feedback-msg.is-err {
+      background: var(--error-bg);
+      color: var(--error);
+      border-left-color: var(--error);
+    }
+
+    .solution-drawer {
+      background: var(--surface-container-low);
+      padding: var(--space-sm) var(--space-md);
+      border-left: 2px solid var(--outline);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .insight-note {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border-left: 3px solid var(--secondary);
+      margin-top: var(--space-sm);
+    }
+
+    /* Reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @container (max-width: 360px) {
+      .problem-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .split-figure {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-shell {
+        padding: var(--space-lg) var(--space-md) var(--space-2xl);
+      }
+      .dual-input-row {
+        grid-template-columns: 1fr;
+      }
+      .essay-section {
+        margin-top: var(--space-2xl);
+        padding-top: var(--space-lg);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-shell">
+    <!-- HEADER / OPENING THESIS -->
+    <header class="essay-header">
+      <span class="kicker">Bloque de Álgebra · Tema 7</span>
+      <h1>Sucesiones: del paso a paso a la fórmula general</h1>
+      <p class="deck">
+        Cómo una lista ordenada de números esconde dos leyes distintas de crecimiento —sumar una cantidad fija frente a multiplicar por una razón— y cómo los diagramas permiten saltar directo a cualquier posición sin calcular las anteriores.
+      </p>
+
+      <div class="stat-row">
+        <div class="stat">
+          <span class="stat-label">Triángulo de Pablo (n = 20)</span>
+          <div class="stat-value">210</div>
+          <span class="stat-delta">fichas · a₂₀ = 20·21 / 2</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Fotocopiadora en enero</span>
+          <div class="stat-value">5 638</div>
+          <span class="stat-delta">copias · d = +0,02 €/copia</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Cultivo por mitosis (día 14)</span>
+          <div class="stat-value">40 960</div>
+          <span class="stat-delta stat-delta-blue">células · r = 2 diario</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECTION 1: SEQUENCES & RECURRENCE VS GENERAL TERM -->
+    <section class="essay-section reveal" id="sec-fundamentos">
+      <div class="prose-col">
+        <span class="kicker">01 · Concepto de sucesión</span>
+        <h2>Dos formas de pensar una lista: mirar atrás o calcular directo</h2>
+        <p>
+          Una <strong>sucesión</strong> es una lista ordenada de números reales, llamados <em>términos</em>: \(a_1, a_2, a_3, \dots, a_n\). El subíndice indica la posición que ocupa cada número en la lista.
+        </p>
+        <p>
+          Cuando Pablo construye triángulos de fichas añadiendo en cada paso una columna con una ficha más (\(1, 3, 6, 10, 15\dots\)), descubre dos caminos para hallar el término siguiente. El primero es la <strong>ley de recurrencia</strong>: apoyarse en el triángulo anterior y sumarle su nueva columna. El segundo es encontrar el <strong>término general</strong>, una expresión algebraica que depende solo de \(n\) y permite saltar directamente a \(a_{20}\) sin pasar por los diecinueve términos previos.
+        </p>
+      </div>
+
+      <div class="figure-block">
+        <div class="figure-head">
+          <div class="chart-title">Los triángulos de fichas de Pablo: suma progresiva frente al rectángulo doble</div>
+          <div class="chart-sub">Cada figura \(n\) añade una columna de \(n\) fichas; dos copias iguales forman un rectángulo de \(n \times (n+1)\).</div>
+        </div>
+
+        <div class="split-figure">
+          <div>
+            <div class="svg-stage">
+              <svg id="pablo-svg" class="data-svg" viewBox="0 0 640 280" role="img" aria-label="Diagrama de los triángulos de fichas de Pablo"></svg>
+            </div>
+            <div class="source-line">Fuente: Ejemplo introductorio «Las fichas de Pablo», Tema 7. Sucesiones.</div>
+          </div>
+
+          <aside class="controls-aside">
+            <div class="control-group">
+              <label class="field-label" for="pablo-n-num">Posición del triángulo (n = 1 a 10)</label>
+              <div class="dual-input-row">
+                <input type="range" id="pablo-n-slider" min="1" max="10" step="1" value="4" oninput="syncPabloFromSlider(this.value)">
+                <input type="number" id="pablo-n-num" min="1" max="10" step="1" value="4" oninput="syncPabloFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="btn-row">
+                <button type="button" id="pablo-double-btn" class="btn-secondary" aria-pressed="false" onclick="togglePabloDouble()">
+                  Mostrar rectángulo doble n(n+1)
+                </button>
+              </div>
+            </div>
+
+            <div class="formula-pair">
+              <div class="formula-box">
+                <span class="stat-label">Por recurrencia</span>
+                <div class="formula-math" id="pablo-rec-out"></div>
+                <span class="stat-delta" id="pablo-rec-note"></span>
+              </div>
+              <div class="formula-box">
+                <span class="stat-label">Término general</span>
+                <div class="formula-math" id="pablo-gen-out"></div>
+                <span class="stat-delta stat-delta-blue" id="pablo-gen-note"></span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <div class="method-aside">
+        <span class="kicker kicker-neutral">Caso clásico · Leonardo de Pisa (Fibonacci)</span>
+        <p style="margin-bottom: var(--space-sm);">
+          En su <em>Liber abaci</em>, Fibonacci propuso un problema de recurrencia de orden dos: empezando con una pareja de conejos, cada mes toda pareja adulta engendra otra nueva a partir de su segundo mes (\(f_1 = 1,\; f_2 = 1,\; f_n = f_{n-1} + f_{n-2}\)). Sorprendentemente, también existe una fórmula cerrada —la <strong>fórmula de Binet</strong>— que da el mismo entero exacto sin iterar:
+          \(f_n = \frac{(1+\sqrt{5})^n - (1-\sqrt{5})^n}{\sqrt{5}\cdot 2^n}\).
+        </p>
+        <div class="btn-row" style="margin-bottom: var(--space-sm);">
+          <button type="button" class="btn-secondary" onclick="stepFibonacci(-1)">Mes anterior</button>
+          <button type="button" class="btn-primary" onclick="stepFibonacci(1)">Mes siguiente</button>
+          <span class="mono" id="fib-readout" style="font-size: 0.9rem; padding-left: var(--space-xs);"></span>
+        </div>
+        <div class="term-strip" id="fib-strip"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: ARITHMETIC PROGRESSIONS -->
+    <section class="essay-section reveal" id="sec-aritmeticas">
+      <div class="prose-col">
+        <span class="kicker">02 · Progresiones aritméticas</span>
+        <h2>Crecimiento en escalera: sumar siempre la misma diferencia \(d\)</h2>
+        <p>
+          Cuando Beatriz alquila una fotocopiadora por \(17{,}50\text{ €}\) al mes más \(0{,}02\text{ €}\) por copia, el coste tras \(1, 2, 3, 4\dots\) copias es \(17{,}52;\; 17{,}54;\; 17{,}56;\; 17{,}58\dots\) En cada paso suma una cantidad fija llamada <strong>diferencia</strong> (\(d = a_{n+1} - a_n\)).
+        </p>
+        <p>
+          Para alcanzar el término \(n\), basta dar \(n - 1\) saltos desde \(a_1\): así nace el término general \(a_n = a_1 + (n - 1)d\). Gráficamente, toda progresión aritmética traza una <strong>recta discreta</strong> cuya pendiente es exactamente \(d\).
+        </p>
+      </div>
+
+      <div class="figure-block">
+        <div class="figure-head">
+          <div class="chart-title">Escalera lineal de una progresión aritmética (primeros 12 términos)</div>
+          <div class="chart-sub">Cada paso horizontal +1 produce un salto vertical constante igual a la diferencia \(d\).</div>
+        </div>
+
+        <div class="split-figure">
+          <div>
+            <div class="svg-stage svg-stage-tall">
+              <svg id="arith-svg" class="data-svg" viewBox="0 0 760 320" role="img" aria-label="Gráfico de progresión aritmética"></svg>
+            </div>
+            <div class="source-line" id="arith-source-note">Ejemplo activo: Contrato de Beatriz (17,50 € fijos + 0,02 € por copia).</div>
+          </div>
+
+          <aside class="controls-aside">
+            <div class="control-group">
+              <span class="field-label" style="display:block; font-family:var(--font-label); font-size:var(--label-size); text-transform:uppercase; letter-spacing:0.05em; color:var(--on-surface-variant); margin-bottom:var(--space-xs);">Casos del tema</span>
+              <div class="btn-row">
+                <button type="button" class="btn-chip" id="preset-arith-beatriz" aria-pressed="true" onclick="loadArithPreset('beatriz')">Beatriz (copias)</button>
+                <button type="button" class="btn-chip" id="preset-arith-ej13" aria-pressed="false" onclick="loadArithPreset('ej13')">Ej. resuelto 13</button>
+                <button type="button" class="btn-chip" id="preset-arith-bosque" aria-pressed="false" onclick="loadArithPreset('bosque')">Silvicultura (ej. 98)</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label class="field-label" for="arith-a1-num">Primer término (a₁)</label>
+              <div class="dual-input-row">
+                <input type="range" id="arith-a1-slider" min="-20" max="40" step="0.5" value="17.52" oninput="syncArithA1FromSlider(this.value)">
+                <input type="number" id="arith-a1-num" step="0.02" value="17.52" oninput="syncArithA1FromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label class="field-label" for="arith-d-num">Diferencia constante (d)</label>
+              <div class="dual-input-row">
+                <input type="range" id="arith-d-slider" min="-6" max="10" step="0.02" value="0.02" oninput="syncArithDFromSlider(this.value)">
+                <input type="number" id="arith-d-num" step="0.02" value="0.02" oninput="syncArithDFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="formula-box">
+              <span class="stat-label">Término general</span>
+              <div class="formula-math" id="arith-formula-out"></div>
+              <span class="stat-delta" id="arith-a20-out"></span>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- Arithmetic interpolation sub-tool -->
+      <div class="figure-block" style="border-top: var(--hairline); padding-top: var(--space-lg);">
+        <div class="prose-col">
+          <h3>Interpolar términos aritméticos entre dos extremos</h3>
+          <p>
+            Interpolar \(k\) medios aritméticos entre \(a_1\) y un extremo \(b\) consiste en repartir la distancia \(b - a_1\) en \(k + 1\) saltos iguales: \(d = \frac{b - a_1}{k + 1}\). En el ejemplo resuelto 24, para situar 4 términos entre \(5\) y \(12\) obtenemos \(d = \frac{12 - 5}{5} = 1{,}4\).
+          </p>
+        </div>
+
+        <div class="split-figure">
+          <div>
+            <div class="svg-stage" style="min-height: 120px;">
+              <svg id="interp-arith-svg" class="data-svg" viewBox="0 0 760 120" role="img" aria-label="Recta de interpolación aritmética"></svg>
+            </div>
+            <div class="term-strip" id="interp-arith-strip"></div>
+          </div>
+
+          <aside class="controls-aside">
+            <div class="control-group">
+              <label class="field-label" for="interp-a">Extremo inicial (a₁)</label>
+              <input type="number" id="interp-a" step="0.5" value="5" oninput="updateArithInterp()">
+            </div>
+            <div class="control-group">
+              <label class="field-label" for="interp-b">Extremo final (b)</label>
+              <input type="number" id="interp-b" step="0.5" value="12" oninput="updateArithInterp()">
+            </div>
+            <div class="control-group">
+              <label class="field-label" for="interp-k">Términos a interpolar (k = 1 a 6)</label>
+              <select id="interp-k" onchange="updateArithInterp()">
+                <option value="1">1 término intermedio</option>
+                <option value="2">2 términos intermedios</option>
+                <option value="3">3 términos intermedios</option>
+                <option value="4" selected>4 términos intermedios</option>
+                <option value="5">5 términos intermedios</option>
+                <option value="6">6 términos intermedios</option>
+              </select>
+            </div>
+            <div class="stat" style="margin-top: var(--space-sm);">
+              <span class="stat-label">Diferencia calculada</span>
+              <div class="stat-value" id="interp-d-out" style="font-size: 1.5rem;">d = 1,4</div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: GEOMETRIC PROGRESSIONS & LINEAR VS EXPONENTIAL COMPARISON -->
+    <section class="essay-section reveal" id="sec-geometricas">
+      <div class="prose-col">
+        <span class="kicker">03 · Progresiones geométricas</span>
+        <h2>Cuando el cambio se multiplica: la fuerza exponencial de la razón \(r\)</h2>
+        <p>
+          Mariano observa un cultivo que empieza con \(5\) células y se divide por mitosis cada \(24\text{ h}\): \(5, 10, 20, 40, 80\dots\) A diferencia de una progresión aritmética, aquí el cociente entre términos consecutivos es constante (\(r = \frac{a_{n+1}}{a_n} = 2\)), por lo que el término general multiplica esa razón \(n - 1\) veces: \(a_n = a_1 \cdot r^{n-1}\).
+        </p>
+        <p>
+          Al comparar <span class="hl-1">una progresión aritmética (que suma una cantidad fija d)</span> frente a <span class="hl-2">una progresión geométrica (que multiplica por la razón r)</span>, el comportamiento cambia de forma radical según el signo y el tamaño de \(r\): crece sin freno si \(r &gt; 1\), se amortigua hacia cero si \(0 &lt; r &lt; 1\), y alterna de signo en cada paso cuando \(r &lt; 0\).
+        </p>
+      </div>
+
+      <div class="figure-block">
+        <div class="figure-head">
+          <div class="chart-title">Comparativa directa: crecimiento aritmético frente a geométrico (n = 1 a 10)</div>
+          <div class="chart-sub">Explora los cuatro regímenes de la razón \(r\) (Actividad 32) y la mitosis celular de Mariano.</div>
+        </div>
+
+        <div class="split-figure">
+          <div>
+            <div class="svg-stage svg-stage-tall">
+              <svg id="compare-svg" class="data-svg" viewBox="0 0 760 360" role="img" aria-label="Comparación entre progresión aritmética y geométrica"></svg>
+            </div>
+            <div class="insight-note" id="geom-regime-note"></div>
+            <div class="source-line">Fuente: Ejemplo de Mariano (mitosis celular) y Actividad 32, Tema 7. Sucesiones.</div>
+          </div>
+
+          <aside class="controls-aside">
+            <div class="control-group">
+              <span class="field-label" style="display:block; font-family:var(--font-label); font-size:var(--label-size); text-transform:uppercase; letter-spacing:0.05em; color:var(--on-surface-variant); margin-bottom:var(--space-xs);">Escenarios del libro</span>
+              <div class="btn-row">
+                <button type="button" class="btn-chip" id="preset-geom-mitosis" aria-pressed="true" onclick="loadGeomPreset('mitosis')">Mitosis (r = 2)</button>
+                <button type="button" class="btn-chip" id="preset-geom-crece" aria-pressed="false" onclick="loadGeomPreset('crece')">r = 1,1 (Act. 32c)</button>
+                <button type="button" class="btn-chip" id="preset-geom-decae" aria-pressed="false" onclick="loadGeomPreset('decae')">r = 0,9 (Act. 32a)</button>
+                <button type="button" class="btn-chip" id="preset-geom-osc-conv" aria-pressed="false" onclick="loadGeomPreset('osc_conv')">r = −0,9 (Act. 32b)</button>
+                <button type="button" class="btn-chip" id="preset-geom-osc-div" aria-pressed="false" onclick="loadGeomPreset('osc_div')">r = −1,1 (Act. 32d)</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label class="field-label" for="comp-d-num">Diferencia aritmética (d) — serie naranja</label>
+              <div class="dual-input-row">
+                <input type="range" id="comp-d-slider" min="-5" max="20" step="0.5" value="5" oninput="syncCompDFromSlider(this.value)">
+                <input type="number" id="comp-d-num" step="0.5" value="5" oninput="syncCompDFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label class="field-label" for="comp-r-num">Razón geométrica (r) — serie azul</label>
+              <div class="dual-input-row">
+                <input type="range" id="comp-r-slider" min="-1.5" max="2.1" step="0.05" value="2" oninput="syncCompRFromSlider(this.value)">
+                <input type="number" id="comp-r-num" step="0.05" value="2" oninput="syncCompRFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="formula-pair">
+              <div class="formula-box">
+                <span class="stat-label">Aritmética (a₁₀)</span>
+                <div class="formula-math" id="comp-arith-out"></div>
+              </div>
+              <div class="formula-box">
+                <span class="stat-label">Geométrica (b₁₀)</span>
+                <div class="formula-math" id="comp-geom-out"></div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- Geometric interpolation sub-tool -->
+      <div class="method-aside">
+        <span class="kicker kicker-neutral">Ejercicio resuelto 36 · Interpolación geométrica</span>
+        <p style="margin-bottom: var(--space-sm);">
+          Para interpolar \(k\) términos entre \(a_1\) y \(b\), se calcula la razón mediante la raíz: \(r = \sqrt[k+1]{\frac{b}{a_1}}\). Entre \(6\) y \(192\) con \(4\) términos intermedios, \(r = \sqrt[5]{32} = 2\), resultando:
+        </p>
+        <div class="term-strip">
+          <div class="term-pill"><span class="idx">a₁</span><span class="val">6</span></div>
+          <div class="term-pill is-interpolated"><span class="idx">a₂</span><span class="val">12</span></div>
+          <div class="term-pill is-interpolated"><span class="idx">a₃</span><span class="val">24</span></div>
+          <div class="term-pill is-interpolated"><span class="idx">a₄</span><span class="val">48</span></div>
+          <div class="term-pill is-interpolated"><span class="idx">a₅</span><span class="val">96</span></div>
+          <div class="term-pill"><span class="idx">a₆</span><span class="val">192</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: SUM OF N TERMS -->
+    <section class="essay-section reveal" id="sec-sumas">
+      <div class="prose-col">
+        <span class="kicker">04 · Suma de los n primeros términos</span>
+        <h2>Dos trucos elegantes para sumar sin añadir uno a uno</h2>
+        <p>
+          ¿Cuántas fichas hacen falta para construir un logotipo pentagonal de \(6\) pasos o cuántos cuadrados forman un árbol pitagórico de nivel \(6\)? En ambos casos necesitamos \(S_n = a_1 + a_2 + \dots + a_n\), pero cada familia de progresiones tiene su propia simetría oculta.
+        </p>
+      </div>
+
+      <!-- 4A: Arithmetic sum (symmetry pairing) -->
+      <div class="figure-block">
+        <div class="figure-head">
+          <div class="chart-title">Suma aritmética: emparejamiento simétrico en los números pentagonales</div>
+          <div class="chart-sub">Al sumar la progresión \(1, 4, 7, 10, 13, 16\dots\) (\(d=3\)), cada pareja de extremos suma exactamente lo mismo: \(a_1 + a_n\).</div>
+        </div>
+
+        <div class="split-figure">
+          <div>
+            <div class="svg-stage">
+              <svg id="sum-arith-svg" class="data-svg" viewBox="0 0 640 260" role="img" aria-label="Emparejamiento simétrico de suma aritmética"></svg>
+            </div>
+            <div class="source-line">Fuente: Números pentagonales, Sección 4 «Suma de los términos de una progresión».</div>
+          </div>
+
+          <aside class="controls-aside">
+            <div class="control-group">
+              <label class="field-label" for="sum-arith-n-num">Número de términos a sumar (n = 2 a 10)</label>
+              <div class="dual-input-row">
+                <input type="range" id="sum-arith-n-slider" min="2" max="10" step="1" value="6" oninput="syncSumArithFromSlider(this.value)">
+                <input type="number" id="sum-arith-n-num" min="2" max="10" step="1" value="6" oninput="syncSumArithFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <button type="button" id="sum-arith-pair-btn" class="btn-secondary" aria-pressed="true" onclick="toggleSumArithPair()">
+                Ocultar copia invertida (a₁ + aₙ)
+              </button>
+            </div>
+
+            <div class="formula-box">
+              <span class="stat-label">Fórmula de la suma</span>
+              <div class="formula-math" id="sum-arith-formula"></div>
+              <span class="stat-delta" id="sum-arith-result"></span>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- 4B: Geometric sum (Pythagorean tree) -->
+      <div class="figure-block" style="border-top: var(--hairline); padding-top: var(--space-lg);">
+        <div class="figure-head">
+          <div class="chart-title">Suma geométrica: el árbol pitagórico que duplica sus ramas</div>
+          <div class="chart-sub">En cada nivel se añaden \(2^{n-1}\) cuadrados nuevos (naranja). Multiplicar \(S_n\) por \(r\) y restar \(S_n\) cancela los términos intermedios.</div>
+        </div>
+
+        <div class="split-figure">
+          <div>
+            <div class="svg-stage svg-stage-tall">
+              <svg id="pythagoras-svg" class="data-svg" viewBox="0 0 640 360" role="img" aria-label="Árbol pitagórico interactivo"></svg>
+            </div>
+            <div class="source-line">Fuente: Árbol pitagórico, Sección 4 «Suma de los términos de una progresión».</div>
+          </div>
+
+          <aside class="controls-aside">
+            <div class="control-group">
+              <label class="field-label" for="pyth-level-num">Nivel del árbol (n = 1 a 7)</label>
+              <div class="dual-input-row">
+                <input type="range" id="pyth-level-slider" min="1" max="7" step="1" value="6" oninput="syncPythFromSlider(this.value)">
+                <input type="number" id="pyth-level-num" min="1" max="7" step="1" value="6" oninput="syncPythFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="stat-row" style="margin-top: var(--space-md); gap: var(--space-md);">
+              <div class="stat">
+                <span class="stat-label">Añadidos en el paso n</span>
+                <div class="stat-value" id="pyth-added" style="font-size: 1.65rem;">32</div>
+                <span class="stat-delta">\(a_n = 2^{n-1}\)</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Total acumulado</span>
+                <div class="stat-value" id="pyth-total" style="font-size: 1.65rem;">63</div>
+                <span class="stat-delta stat-delta-blue">\(S_n = 2^n - 1\)</span>
+              </div>
+            </div>
+
+            <div class="formula-box" style="margin-top: var(--space-md);">
+              <span class="stat-label">Expresión general</span>
+              <div class="formula-math" id="pyth-formula"></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: INTERACTIVE PRACTICE WORKSHOP (WITH STATE PERSISTENCE) -->
+    <section class="essay-section reveal" id="sec-practica">
+      <div class="prose-col">
+        <span class="kicker">05 · Taller de problemas del tema</span>
+        <h2>Pon a prueba tu intuición con ocho retos del cuaderno</h2>
+        <p>
+          Resuelve estos ocho problemas extraídos de las actividades de síntesis y aplicación. Puedes escribir decimales con coma o punto; tu progreso queda guardado automáticamente entre sesiones.
+        </p>
+      </div>
+
+      <div class="stat-row" style="margin-top: var(--space-md); align-items: end;">
+        <div class="stat">
+          <span class="stat-label">Progreso del cuaderno</span>
+          <div class="stat-value" id="progress-count">0 / 8</div>
+          <span class="stat-delta stat-delta-neutral" id="progress-note">Aún no has resuelto ningún problema. Empieza por el reto 1.</span>
+          <div class="stat-bar"><span id="progress-bar-fill" style="width: 0%;"></span></div>
+        </div>
+        <div style="display: flex; justify-content: flex-start; padding-bottom: 2px;">
+          <button type="button" id="reset-progress-btn" class="btn-secondary" onclick="handleResetProgress(this)">
+            Reiniciar progreso
+          </button>
+        </div>
+      </div>
+
+      <div class="problems-grid" id="problems-grid"></div>
+    </section>
+
+    <!-- SECTION 6: SUMMARY REFERENCE TABLE -->
+    <section class="essay-section reveal" id="sec-resumen">
+      <div class="prose-col">
+        <span class="kicker">06 · Síntesis</span>
+        <h2>Mapa de fórmulas del tema</h2>
+        <p>
+          Un resumen directo para distinguir de un vistazo cuándo conviene usar la recurrencia, cuándo aplicar la diferencia aritmética y cuándo entra en juego la razón geométrica.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tipo de sucesión</th>
+              <th>Ley de recurrencia</th>
+              <th>Término general</th>
+              <th>Suma de \(n\) términos</th>
+              <th>Ejemplo del tema</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="prose-cell"><strong>Sucesión recurrente</strong></td>
+              <td>\(a_n = f(a_{n-1}, a_{n-2}\dots)\)</td>
+              <td>Depende del patrón</td>
+              <td>Según la expresión</td>
+              <td class="prose-cell">Fibonacci: \(1, 1, 2, 3, 5, 8\dots\)</td>
+            </tr>
+            <tr>
+              <td class="prose-cell"><strong>Progresión aritmética</strong></td>
+              <td>\(a_n = a_{n-1} + d\)</td>
+              <td>\(a_n = a_1 + (n-1)d\)</td>
+              <td>\(S_n = \frac{(a_1 + a_n)\cdot n}{2}\)</td>
+              <td class="prose-cell">Fotocopiadora: \(17{,}50 + 0{,}02n\)</td>
+            </tr>
+            <tr>
+              <td class="prose-cell"><strong>Progresión geométrica</strong></td>
+              <td>\(a_n = a_{n-1} \cdot r\)</td>
+              <td>\(a_n = a_1 \cdot r^{n-1}\)</td>
+              <td>\(S_n = \frac{a_1(r^n - 1)}{r - 1}\)</td>
+              <td class="prose-cell">Mitosis: \(5 \cdot 2^{n-1}\)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="source-line" style="margin-top: var(--space-xl); padding-top: var(--space-md); border-top: var(--hairline);">
+        Elaborado a partir del material didáctico «Tema 7. Sucesiones» (Bloque de Álgebra: sucesiones recurrentes, progresiones aritméticas, progresiones geométricas, interpolación y suma de términos).
+      </footer>
+    </section>
+  </main>
+
+  <api-shim></api-shim>
+
+  <script>
+    // =========================================================================
+    // STATE & DATA (Template literals used for all strings)
+    // =========================================================================
+    const FIB_TERMS = [1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144];
+
+    const PROBLEMS = [
+      {
+        id: `p1`,
+        ref: `Actividad 66`,
+        title: `Posición en una sucesión cuadrática`,
+        prompt: `Dada la sucesión 0, 3, 8, 15, 24… cuyo término general es aₙ = n² − 1, ¿qué posición n ocupa el término que vale 120?`,
+        unit: `posición n`,
+        answer: 11,
+        tol: 0.01,
+        hint: `Iguala n² − 1 = 120 y despeja n positivo.`,
+        solution: `Resolvemos n² − 1 = 120 → n² = 121 → n = 11. El término a₁₁ vale 120.`
+      },
+      {
+        id: `p2`,
+        ref: `Actividad 19`,
+        title: `Hallar la posición en una aritmética`,
+        prompt: `El primer término de una progresión aritmética es 5 y su diferencia es 6. ¿Qué posición ocupa el término que vale 101?`,
+        unit: `posición n`,
+        answer: 17,
+        tol: 0.01,
+        hint: `Sustituye en 101 = 5 + (n − 1) · 6.`,
+        solution: `101 = 5 + 6(n − 1) → 96 = 6(n − 1) → n − 1 = 16 → n = 17.`
+      },
+      {
+        id: `p3`,
+        ref: `Ejercicio resuelto 24`,
+        title: `Interpolar medios aritméticos`,
+        prompt: `Si interpolamos 4 términos en progresión aritmética entre 5 y 12, ¿cuál es el valor exacto de la diferencia d?`,
+        unit: `diferencia d`,
+        answer: 1.4,
+        tol: 0.01,
+        hint: `El 5 es a₁ y el 12 es a₆. Hay 5 saltos entre ambos.`,
+        solution: `12 = 5 + 5d → 5d = 7 → d = 7 / 5 = 1,4.`
+      },
+      {
+        id: `p4`,
+        ref: `Actividad 38`,
+        title: `Crecimiento demográfico geométrico`,
+        prompt: `Una región creció en progresión geométrica entre 2016 (a₁ = 150 000 hab.) y 2020 (a₅ = 219 615 hab.). ¿Cuál es la razón anual r?`,
+        unit: `razón r`,
+        answer: 1.1,
+        tol: 0.005,
+        hint: `Plantea 219 615 = 150 000 · r⁴ y calcula la raíz cuarta.`,
+        solution: `r⁴ = 219 615 / 150 000 = 1,4641 → r = 1,1 (equivale a un incremento del 10 % anual).`
+      },
+      {
+        id: `p5`,
+        ref: `Actividad 55 · Amal`,
+        title: `Castillo de naipes de Amal`,
+        prompt: `Amal construye un castillo de naipes (piso superior: 2 cartas; segundo desde arriba: 5 cartas; tercero: 8 cartas; es decir, aₙ = 3n − 1). ¿Cuántos pisos completos puede levantar con una baraja de 52 cartas?`,
+        unit: `pisos`,
+        answer: 5,
+        tol: 0.01,
+        hint: `Suma Sₙ = n(2 + 3n − 1)/2 = n(3n + 1)/2 y prueba n = 5 y n = 6.`,
+        solution: `Para n = 5 pisos: S₅ = 5·(2 + 14)/2 = 40 cartas (≤ 52). Para n = 6 pisos harían falta 57 cartas. Puede construir 5 pisos.`
+      },
+      {
+        id: `p6`,
+        ref: `Actividad 100 · Ruth`,
+        title: `Entrenamiento para la maratón`,
+        prompt: `Ruth corre 16 km la primera semana y aumenta 2,6 km cada semana hasta alcanzar los 42 km. ¿Cuántos kilómetros habrá recorrido en total al llegar a esa meta?`,
+        unit: `km totales`,
+        answer: 319,
+        tol: 0.1,
+        hint: `Primero halla cuántas semanas tarda en llegar a 42 km (42 = 16 + (n − 1)·2,6) y luego aplica Sₙ.`,
+        solution: `42 = 16 + 2,6(n − 1) → n − 1 = 10 → n = 11 semanas. Suma total: S₁₁ = (16 + 42)·11 / 2 = 319 km.`
+      },
+      {
+        id: `p7`,
+        ref: `Actividad 103`,
+        title: `Los nenúfares del estanque`,
+        prompt: `En un estanque de 400 m² los nenúfares duplican cada semana la superficie cubierta. Si esta semana han cubierto todo el estanque, ¿hace cuántas semanas ocupaban solo la mitad?`,
+        unit: `semanas`,
+        answer: 1,
+        tol: 0.01,
+        hint: `Si cada semana se duplica (r = 2), una semana antes había la mitad.`,
+        solution: `Exactamente hace 1 semana ocupaban 200 m², que al duplicarse esta semana alcanzan los 400 m².`
+      },
+      {
+        id: `p8`,
+        ref: `Actividad 105`,
+        title: `Actualización del alquiler`,
+        prompt: `Un piso se alquila hoy por 650 € al mes y su precio se multiplica por 1,02 cada año. ¿A cuántos euros ascenderá dentro de 7 años? (Redondea a 2 decimales).`,
+        unit: `euros (€)`,
+        answer: 746.65,
+        tol: 0.05,
+        hint: `Multiplica 650 por 1,02 elevado a 7.`,
+        solution: `Al cabo de 7 años: 650 · 1,02⁷ ≈ 746,65 €.`
+      }
+    ];
+
+    let appState = {
+      pabloN: 4,
+      pabloDouble: false,
+      fibMonth: 6,
+      arithA1: 17.52,
+      arithD: 0.02,
+      arithPreset: `beatriz`,
+      compD: 5,
+      compR: 2,
+      geomPreset: `mitosis`,
+      sumArithN: 6,
+      sumArithPaired: true,
+      pythLevel: 6,
+      solved: {},
+      inputs: {}
+    };
+
+    // =========================================================================
+    // FORMATTING & MATH HELPERS
+    // =========================================================================
+    function fmtNum(v, decimals) {
+      if (!Number.isFinite(v)) return `—`;
+      const d = typeof decimals === `number` ? decimals : (Math.abs(v - Math.round(v)) < 1e-6 ? 0 : 2);
+      const rounded = Number(v.toFixed(d));
+      const fixed = rounded === 0 ? `0` : rounded.toFixed(d).replace(/\.?0+$/, ``);
+      return fixed.replace(`.`, `,`);
+    }
+
+    function fmtCompact(v) {
+      if (!Number.isFinite(v)) return `—`;
+      if (Math.abs(v) >= 10000) return Math.round(v).toLocaleString(`es-ES`);
+      if (Math.abs(v - Math.round(v)) < 1e-4) return String(Math.round(v));
+      return fmtNum(v, 2);
+    }
+
+    function parseSpanishNumber(raw) {
+      if (typeof raw !== `string`) return NaN;
+      const cleaned = raw.trim().replace(/\s+/g, ``).replace(`,`, `.`);
+      if (cleaned === ``) return NaN;
+      return Number(cleaned);
+    }
+
+    function renderLatex(el, tex) {
+      if (!el) return;
+      if (window.katex && typeof window.katex.render === `function`) {
+        try {
+          window.katex.render(tex, el, { throwOnError: false, displayMode: false });
+          return;
+        } catch (e) {
+          el.textContent = tex;
+        }
+      }
+      el.textContent = tex;
+    }
+
+    function svgEl(tag, attrs) {
+      const el = document.createElementNS(`http://www.w3.org/2000/svg`, tag);
+      if (attrs) {
+        Object.keys(attrs).forEach(function (k) {
+          el.setAttribute(k, String(attrs[k]));
+        });
+      }
+      return el;
+    }
+
+    // =========================================================================
+    // PERSISTENCE (notebookAppApi)
+    // =========================================================================
+    async function saveAppState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (e) {
+          // Ignore transient host errors
+        }
+      }
+    }
+
+    async function loadAppState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = Object.assign({}, appState, saved);
+          }
+        } catch (e) {
+          // Use defaults
+        }
+      }
+    }
+
+    // =========================================================================
+    // SECTION 1: PABLO'S TRIANGLES & FIBONACCI
+    // =========================================================================
+    function syncPabloFromSlider(val) {
+      const n = Math.max(1, Math.min(10, Math.round(Number(val) || 1)));
+      const numEl = document.getElementById(`pablo-n-num`);
+      if (numEl) numEl.value = n;
+      appState.pabloN = n;
+      renderPablo();
+      saveAppState();
+    }
+
+    function syncPabloFromNumber(val) {
+      const parsed = Math.round(Number(val));
+      if (!Number.isFinite(parsed)) return;
+      const n = Math.max(1, Math.min(10, parsed));
+      const slEl = document.getElementById(`pablo-n-slider`);
+      if (slEl) slEl.value = n;
+      appState.pabloN = n;
+      renderPablo();
+      saveAppState();
+    }
+
+    function togglePabloDouble() {
+      appState.pabloDouble = !appState.pabloDouble;
+      const btn = document.getElementById(`pablo-double-btn`);
+      if (btn) {
+        btn.setAttribute(`aria-pressed`, appState.pabloDouble ? `true` : `false`);
+        btn.textContent = appState.pabloDouble
+          ? `Ocultar rectángulo doble n(n+1)`
+          : `Mostrar rectángulo doble n(n+1)`;
+      }
+      renderPablo();
+      saveAppState();
+    }
+
+    function renderPablo() {
+      const svg = document.getElementById(`pablo-svg`);
+      if (!svg) return;
+      svg.innerHTML = ``;
+
+      const n = appState.pabloN;
+      const showDouble = appState.pabloDouble;
+      const rows = showDouble ? n + 1 : n;
+      const cols = n;
+
+      const padLeft = 56;
+      const padBottom = 42;
+      const padTop = 28;
+      const maxW = 460;
+      const maxH = 210;
+      const step = Math.min(26, Math.floor(maxW / Math.max(cols, 5)), Math.floor(maxH / Math.max(rows, 5)));
+      const r = Math.max(4.5, Math.floor(step * 0.36));
+
+      const originX = padLeft;
+      const baseY = 280 - padBottom;
+
+      // Baseline
+      svg.appendChild(svgEl(`line`, {
+        x1: originX - 18,
+        y1: baseY + r + 8,
+        x2: originX + cols * step + 28,
+        y2: baseY + r + 8,
+        class: `baseline`
+      }));
+
+      // Highlight rectangle frame when double mode is active
+      if (showDouble) {
+        svg.appendChild(svgEl(`rect`, {
+          x: originX - r - 6,
+          y: baseY - (n) * step - r - 6,
+          width: cols * step - (step - 2 * r) + 12,
+          height: rows * step - (step - 2 * r) + 12,
+          fill: `none`,
+          stroke: `var(--on-surface)`,
+          'stroke-width': 1,
+          'stroke-dasharray': `3 3`
+        }));
+      }
+
+      // Draw tokens column by column
+      for (let c = 1; c <= n; c++) {
+        const cx = originX + (c - 1) * step;
+        // Recursive highlight column for the last column c === n
+        if (c === n) {
+          svg.appendChild(svgEl(`rect`, {
+            x: cx - r - 4,
+            y: baseY - (c - 1) * step - r - 4,
+            width: 2 * r + 8,
+            height: (c - 1) * step + 2 * r + 8,
+            fill: `color-mix(in srgb, var(--data-1) 12%, transparent)`,
+            stroke: `var(--tertiary)`,
+            'stroke-width': 1,
+            rx: 3
+          }));
+        }
+
+        // Primary orange triangle tokens (1..c from bottom)
+        for (let row = 0; row < c; row++) {
+          const cy = baseY - row * step;
+          svg.appendChild(svgEl(`circle`, {
+            cx: cx,
+            cy: cy,
+            r: r,
+            fill: `var(--data-1)`
+          }));
+        }
+
+        // Mirrored blue triangle tokens completing n x (n+1)
+        if (showDouble) {
+          for (let row = c; row < n + 1; row++) {
+            const cy = baseY - row * step;
+            svg.appendChild(svgEl(`circle`, {
+              cx: cx,
+              cy: cy,
+              r: r,
+              fill: `var(--data-2)`,
+              opacity: `0.85`
+            }));
+          }
+        }
+
+        // Column index tick
+        const tick = svgEl(`text`, {
+          x: cx,
+          y: baseY + r + 24,
+          'text-anchor': `middle`,
+          class: `tick-label`
+        });
+        tick.textContent = String(c);
+        svg.appendChild(tick);
+      }
+
+      // Annotations on right side
+      const rightX = originX + cols * step + 24;
+      const totalTri = (n * (n + 1)) / 2;
+      const prevTri = ((n - 1) * n) / 2;
+
+      const label1 = svgEl(`text`, { x: rightX, y: baseY - ((n - 1) * step) / 2, class: `label-story` });
+      label1.textContent = `a${n} = ${totalTri} fichas`;
+      svg.appendChild(label1);
+
+      const label2 = svgEl(`text`, { x: rightX, y: baseY - ((n - 1) * step) / 2 + 18, class: `tick-label` });
+      label2.textContent = n > 1 ? `(+${n} respecto a a${n - 1} = ${prevTri})` : `(figura inicial)`;
+      svg.appendChild(label2);
+
+      if (showDouble) {
+        const labelRect = svgEl(`text`, { x: rightX, y: baseY - n * step + 8, class: `label-compare` });
+        labelRect.textContent = `Rectángulo: ${n} × ${n + 1} = ${n * (n + 1)}`;
+        svg.appendChild(labelRect);
+      }
+
+      // Update formula panels
+      const recOut = document.getElementById(`pablo-rec-out`);
+      const recNote = document.getElementById(`pablo-rec-note`);
+      const genOut = document.getElementById(`pablo-gen-out`);
+      const genNote = document.getElementById(`pablo-gen-note`);
+
+      if (n === 1) {
+        renderLatex(recOut, `a_1 = 1`);
+        if (recNote) recNote.textContent = `Primer término de partida`;
+      } else {
+        renderLatex(recOut, `a_{${n}} = a_{${n - 1}} + ${n} = ${prevTri} + ${n} = ${totalTri}`);
+        if (recNote) recNote.textContent = `Requiere conocer a₍${n - 1}₎`;
+      }
+
+      renderLatex(genOut, `a_{${n}} = \\frac{${n}\\cdot ${n + 1}}{2} = ${totalTri}`);
+      if (genNote) genNote.textContent = showDouble ? `Mitad del rectángulo ${n} × ${n + 1}` : `Salto directo sin términos previos`;
+    }
+
+    function stepFibonacci(delta) {
+      appState.fibMonth = Math.max(1, Math.min(12, appState.fibMonth + delta));
+      renderFibonacci();
+      saveAppState();
+    }
+
+    function renderFibonacci() {
+      const strip = document.getElementById(`fib-strip`);
+      const readout = document.getElementById(`fib-readout`);
+      if (!strip || !readout) return;
+
+      const m = appState.fibMonth;
+      const val = FIB_TERMS[m - 1];
+      const phi = (1 + Math.sqrt(5)) / 2;
+      const psi = (1 - Math.sqrt(5)) / 2;
+      const binet = Math.round((Math.pow(phi, m) - Math.pow(psi, m)) / Math.sqrt(5));
+
+      readout.textContent = m <= 2
+        ? `Mes ${m}: f${m} = 1 pareja (Binet: ${binet})`
+        : `Mes ${m}: f${m} = ${FIB_TERMS[m - 2]} + ${FIB_TERMS[m - 3]} = ${val} parejas (Binet: ${binet})`;
+
+      strip.innerHTML = ``;
+      for (let i = 0; i < m; i++) {
+        const pill = document.createElement(`div`);
+        pill.className = `term-pill` + (i === m - 1 ? ` is-interpolated` : ``);
+        pill.innerHTML = `<span class="idx">f${i + 1}</span><span class="val">${FIB_TERMS[i]}</span>`;
+        strip.appendChild(pill);
+      }
+    }
+
+    // =========================================================================
+    // SECTION 2: ARITHMETIC PROGRESSIONS & INTERPOLATION
+    // =========================================================================
+    function setArithPresetChip(id) {
+      const ids = [`beatriz`, `ej13`, `bosque`];
+      ids.forEach(function (key) {
+        const btn = document.getElementById(`preset-arith-${key}`);
+        if (btn) btn.setAttribute(`aria-pressed`, key === id ? `true` : `false`);
+      });
+    }
+
+    function loadArithPreset(name) {
+      let a1 = 17.52, d = 0.02, note = `Ejemplo activo: Contrato de Beatriz (17,50 € fijos + 0,02 € por copia).`;
+      if (name === `ej13`) {
+        a1 = 3;
+        d = -2;
+        note = `Ejercicio resuelto 13: a₃ = −1 y a₇ = −9 determinan a₁ = 3 y d = −2.`;
+      } else if (name === `bosque`) {
+        a1 = 25;
+        d = 5;
+        note = `Silvicultura (Actividad 98): semana 1 = 25 árboles, +5 plantones cada semana.`;
+      }
+      appState.arithA1 = a1;
+      appState.arithD = d;
+      appState.arithPreset = name;
+
+      const s1 = document.getElementById(`arith-a1-slider`);
+      const n1 = document.getElementById(`arith-a1-num`);
+      const sd = document.getElementById(`arith-d-slider`);
+      const nd = document.getElementById(`arith-d-num`);
+      const srcEl = document.getElementById(`arith-source-note`);
+
+      if (s1) s1.value = Math.max(-20, Math.min(40, a1));
+      if (n1) n1.value = a1;
+      if (sd) sd.value = Math.max(-6, Math.min(10, d));
+      if (nd) nd.value = d;
+      if (srcEl) srcEl.textContent = note;
+
+      setArithPresetChip(name);
+      renderArith();
+      saveAppState();
+    }
+
+    function syncArithA1FromSlider(val) {
+      const v = Number(val);
+      if (!Number.isFinite(v)) return;
+      const n1 = document.getElementById(`arith-a1-num`);
+      if (n1) n1.value = v;
+      appState.arithA1 = v;
+      appState.arithPreset = `custom`;
+      setArithPresetChip(``);
+      renderArith();
+      saveAppState();
+    }
+
+    function syncArithA1FromNumber(val) {
+      const v = Number(val);
+      if (!Number.isFinite(v)) return;
+      const s1 = document.getElementById(`arith-a1-slider`);
+      if (s1) s1.value = Math.max(-20, Math.min(40, v));
+      appState.arithA1 = v;
+      appState.arithPreset = `custom`;
+      setArithPresetChip(``);
+      renderArith();
+      saveAppState();
+    }
+
+    function syncArithDFromSlider(val) {
+      const v = Number(val);
+      if (!Number.isFinite(v)) return;
+      const nd = document.getElementById(`arith-d-num`);
+      if (nd) nd.value = v;
+      appState.arithD = v;
+      appState.arithPreset = `custom`;
+      setArithPresetChip(``);
+      renderArith();
+      saveAppState();
+    }
+
+    function syncArithDFromNumber(val) {
+      const v = Number(val);
+      if (!Number.isFinite(v)) return;
+      const sd = document.getElementById(`arith-d-slider`);
+      if (sd) sd.value = Math.max(-6, Math.min(10, v));
+      appState.arithD = v;
+      appState.arithPreset = `custom`;
+      setArithPresetChip(``);
+      renderArith();
+      saveAppState();
+    }
+
+    function renderArith() {
+      const svg = document.getElementById(`arith-svg`);
+      if (!svg) return;
+      svg.innerHTML = ``;
+
+      const a1 = appState.arithA1;
+      const d = appState.arithD;
+      const N = 12;
+      const pts = [];
+      for (let n = 1; n <= N; n++) {
+        pts.push({ n: n, y: a1 + (n - 1) * d });
+      }
+
+      const ys = pts.map(function (p) { return p.y; });
+      let minY = Math.min.apply(null, ys.concat([0]));
+      let maxY = Math.max.apply(null, ys.concat([0]));
+      if (Math.abs(maxY - minY) < 0.25) {
+        minY -= 0.15;
+        maxY += 0.15;
+      } else {
+        const span = maxY - minY;
+        minY -= span * 0.12;
+        maxY += span * 0.16;
+      }
+
+      const m = { left: 62, right: 112, top: 24, bottom: 38 };
+      const W = 760, H = 320;
+      const plotW = W - m.left - m.right;
+      const plotH = H - m.top - m.bottom;
+
+      function xOf(n) { return m.left + ((n - 1) / (N - 1)) * plotW; }
+      function yOf(y) { return m.top + ((maxY - y) / (maxY - minY)) * plotH; }
+
+      // Gridlines (5 horizontal)
+      for (let i = 0; i <= 4; i++) {
+        const val = minY + (i / 4) * (maxY - minY);
+        const yy = yOf(val);
+        svg.appendChild(svgEl(`line`, { x1: m.left, y1: yy, x2: W - m.right, y2: yy, class: `gridline` }));
+        const lbl = svgEl(`text`, { x: m.left - 8, y: yy + 4, 'text-anchor': `end`, class: `tick-label` });
+        lbl.textContent = fmtNum(val, Math.abs(maxY - minY) < 2 ? 2 : 1);
+        svg.appendChild(lbl);
+      }
+
+      // Zero baseline if in range
+      if (minY <= 0 && maxY >= 0) {
+        const y0 = yOf(0);
+        svg.appendChild(svgEl(`line`, { x1: m.left, y1: y0, x2: W - m.right, y2: y0, class: `baseline` }));
+      } else {
+        svg.appendChild(svgEl(`line`, { x1: m.left, y1: H - m.bottom, x2: W - m.right, y2: H - m.bottom, class: `baseline` }));
+      }
+
+      // X ticks
+      for (let n = 1; n <= N; n++) {
+        const xx = xOf(n);
+        const t = svgEl(`text`, { x: xx, y: H - m.bottom + 18, 'text-anchor': `middle`, class: `tick-label` });
+        t.textContent = `a` + n;
+        svg.appendChild(t);
+      }
+
+      // Line path
+      const pathStr = pts.map(function (p, idx) {
+        return (idx === 0 ? `M ` : `L `) + xOf(p.n).toFixed(1) + ` ` + yOf(p.y).toFixed(1);
+      }).join(` `);
+      svg.appendChild(svgEl(`path`, { d: pathStr, class: `series-story` }));
+
+      // Constant difference step triangle between n=3 and n=4
+      const x3 = xOf(3), y3 = yOf(pts[2].y);
+      const x4 = xOf(4), y4 = yOf(pts[3].y);
+      svg.appendChild(svgEl(`path`, {
+        d: `M ${x3.toFixed(1)} ${y3.toFixed(1)} L ${x4.toFixed(1)} ${y3.toFixed(1)} L ${x4.toFixed(1)} ${y4.toFixed(1)}`,
+        stroke: `var(--tertiary)`,
+        'stroke-width': 1.5,
+        'stroke-dasharray': `3 2`,
+        fill: `none`
+      }));
+      const dSign = d >= 0 ? `+${fmtNum(d, 2)}` : fmtNum(d, 2);
+      const stepLbl = svgEl(`text`, {
+        x: x4 + 6,
+        y: (y3 + y4) / 2 + 4,
+        class: `label-story`
+      });
+      stepLbl.textContent = `d = ${dSign}`;
+      svg.appendChild(stepLbl);
+
+      // Points
+      pts.forEach(function (p, idx) {
+        svg.appendChild(svgEl(`circle`, {
+          cx: xOf(p.n),
+          cy: yOf(p.y),
+          r: idx === pts.length - 1 ? 5 : 3.5,
+          class: `series-story-end`
+        }));
+      });
+
+      // End label
+      const last = pts[pts.length - 1];
+      const endLbl = svgEl(`text`, {
+        x: xOf(last.n) + 10,
+        y: yOf(last.y) + 4,
+        class: `label-story`
+      });
+      endLbl.textContent = `a₁₂ = ${fmtNum(last.y, 2)}`;
+      svg.appendChild(endLbl);
+
+      // Formula readout
+      const c0 = a1 - d;
+      const dStr = d >= 0 ? `+ ${fmtNum(d, 2)}n` : `- ${fmtNum(Math.abs(d), 2)}n`;
+      const fOut = document.getElementById(`arith-formula-out`);
+      const a20Out = document.getElementById(`arith-a20-out`);
+      renderLatex(fOut, `a_n = ${fmtNum(a1, 2)} + (n - 1)\\cdot(${fmtNum(d, 2)}) = ${fmtNum(c0, 2)} ${dStr}`);
+      const a20 = a1 + 19 * d;
+      if (a20Out) a20Out.textContent = `Valor en n = 20: a₂₀ = ${fmtNum(a20, 2)}`;
+    }
+
+    function updateArithInterp() {
+      const aEl = document.getElementById(`interp-a`);
+      const bEl = document.getElementById(`interp-b`);
+      const kEl = document.getElementById(`interp-k`);
+      if (!aEl || !bEl || !kEl) return;
+
+      const a = Number(aEl.value);
+      const b = Number(bEl.value);
+      const k = Math.max(1, Math.min(6, Math.round(Number(kEl.value) || 4)));
+      if (!Number.isFinite(a) || !Number.isFinite(b)) return;
+
+      const d = (b - a) / (k + 1);
+      const dOut = document.getElementById(`interp-d-out`);
+      if (dOut) dOut.textContent = `d = ${fmtNum(d, 3)}`;
+
+      const terms = [];
+      for (let i = 0; i <= k + 1; i++) {
+        terms.push(a + i * d);
+      }
+
+      const strip = document.getElementById(`interp-arith-strip`);
+      if (strip) {
+        strip.innerHTML = ``;
+        terms.forEach(function (val, idx) {
+          const pill = document.createElement(`div`);
+          pill.className = `term-pill` + (idx > 0 && idx <= k ? ` is-interpolated` : ``);
+          pill.innerHTML = `<span class="idx">a${idx + 1}</span><span class="val">${fmtNum(val, 2)}</span>`;
+          strip.appendChild(pill);
+        });
+      }
+
+      const svg = document.getElementById(`interp-arith-svg`);
+      if (!svg) return;
+      svg.innerHTML = ``;
+
+      const pad = 54;
+      const W = 760, Y = 58;
+      const usable = W - 2 * pad;
+
+      svg.appendChild(svgEl(`line`, { x1: pad, y1: Y, x2: W - pad, y2: Y, class: `baseline` }));
+
+      terms.forEach(function (val, idx) {
+        const cx = pad + (idx / (k + 1)) * usable;
+        const isMid = idx > 0 && idx <= k;
+        svg.appendChild(svgEl(`circle`, {
+          cx: cx,
+          cy: Y,
+          r: isMid ? 6 : 7,
+          fill: isMid ? `var(--data-1)` : `var(--on-surface)`
+        }));
+        const topLbl = svgEl(`text`, {
+          x: cx,
+          y: Y - 16,
+          'text-anchor': `middle`,
+          class: isMid ? `label-story` : `label-ink`
+        });
+        topLbl.textContent = fmtNum(val, 2);
+        svg.appendChild(topLbl);
+
+        const botLbl = svgEl(`text`, {
+          x: cx,
+          y: Y + 24,
+          'text-anchor': `middle`,
+          class: `tick-label`
+        });
+        botLbl.textContent = `a${idx + 1}`;
+        svg.appendChild(botLbl);
+      });
+    }
+
+    // =========================================================================
+    // SECTION 3: GEOMETRIC VS ARITHMETIC COMPARISON
+    // =========================================================================
+    function setGeomPresetChip(id) {
+      const ids = [`mitosis`, `crece`, `decae`, `osc_conv`, `osc_div`];
+      ids.forEach(function (key) {
+        const btn = document.getElementById(`preset-geom-${key}`);
+        if (btn) btn.setAttribute(`aria-pressed`, key === id ? `true` : `false`);
+      });
+    }
+
+    function loadGeomPreset(name) {
+      let d = 5, r = 2;
+      if (name === `crece`) { d = 1; r = 1.1; }
+      else if (name === `decae`) { d = -0.8; r = 0.9; }
+      else if (name === `osc_conv`) { d = -0.8; r = -0.9; }
+      else if (name === `osc_div`) { d = 1; r = -1.1; }
+
+      appState.compD = d;
+      appState.compR = r;
+      appState.geomPreset = name;
+
+      const ds = document.getElementById(`comp-d-slider`);
+      const dn = document.getElementById(`comp-d-num`);
+      const rs = document.getElementById(`comp-r-slider`);
+      const rn = document.getElementById(`comp-r-num`);
+      if (ds) ds.value = d;
+      if (dn) dn.value = d;
+      if (rs) rs.value = r;
+      if (rn) rn.value = r;
+
+      setGeomPresetChip(name);
+      renderCompare();
+      saveAppState();
+    }
+
+    function syncCompDFromSlider(val) {
+      const v = Number(val);
+      if (!Number.isFinite(v)) return;
+      const dn = document.getElementById(`comp-d-num`);
+      if (dn) dn.value = v;
+      appState.compD = v;
+      appState.geomPreset = `custom`;
+      setGeomPresetChip(``);
+      renderCompare();
+      saveAppState();
+    }
+
+    function syncCompDFromNumber(val) {
+      const v = Number(val);
+      if (!Number.isFinite(v)) return;
+      const ds = document.getElementById(`comp-d-slider`);
+      if (ds) ds.value = Math.max(-5, Math.min(20, v));
+      appState.compD = v;
+      appState.geomPreset = `custom`;
+      setGeomPresetChip(``);
+      renderCompare();
+      saveAppState();
+    }
+
+    function syncCompRFromSlider(val) {
+      const v = Number(val);
+      if (!Number.isFinite(v)) return;
+      const rn = document.getElementById(`comp-r-num`);
+      if (rn) rn.value = v;
+      appState.compR = v;
+      appState.geomPreset = `custom`;
+      setGeomPresetChip(``);
+      renderCompare();
+      saveAppState();
+    }
+
+    function syncCompRFromNumber(val) {
+      const v = Number(val);
+      if (!Number.isFinite(v)) return;
+      const rs = document.getElementById(`comp-r-slider`);
+      if (rs) rs.value = Math.max(-1.5, Math.min(2.1, v));
+      appState.compR = v;
+      appState.geomPreset = `custom`;
+      setGeomPresetChip(``);
+      renderCompare();
+      saveAppState();
+    }
+
+    function renderCompare() {
+      const svg = document.getElementById(`compare-svg`);
+      if (!svg) return;
+      svg.innerHTML = ``;
+
+      const N = 10;
+      const a1 = (appState.geomPreset === `mitosis` || Math.abs(appState.compR - 2) < 0.01) ? 5 : 10;
+      const d = appState.compD;
+      const r = appState.compR;
+
+      const arithPts = [];
+      const geomPts = [];
+      for (let n = 1; n <= N; n++) {
+        arithPts.push({ n: n, y: a1 + (n - 1) * d });
+        geomPts.push({ n: n, y: a1 * Math.pow(r, n - 1) });
+      }
+
+      const allY = arithPts.map(function (p) { return p.y; }).concat(geomPts.map(function (p) { return p.y; })).concat([0, a1]);
+      let minY = Math.min.apply(null, allY);
+      let maxY = Math.max.apply(null, allY);
+      const span = Math.max(1, maxY - minY);
+      minY -= span * 0.1;
+      maxY += span * 0.14;
+
+      const m = { left: 66, right: 148, top: 24, bottom: 38 };
+      const W = 760, H = 360;
+      const plotW = W - m.left - m.right;
+      const plotH = H - m.top - m.bottom;
+
+      function xOf(n) { return m.left + ((n - 1) / (N - 1)) * plotW; }
+      function yOf(y) { return m.top + ((maxY - y) / (maxY - minY)) * plotH; }
+
+      // Gridlines
+      for (let i = 0; i <= 4; i++) {
+        const val = minY + (i / 4) * (maxY - minY);
+        const yy = yOf(val);
+        svg.appendChild(svgEl(`line`, { x1: m.left, y1: yy, x2: W - m.right, y2: yy, class: `gridline` }));
+        const lbl = svgEl(`text`, { x: m.left - 8, y: yy + 4, 'text-anchor': `end`, class: `tick-label` });
+        lbl.textContent = fmtCompact(val);
+        svg.appendChild(lbl);
+      }
+
+      // Context line y = a1 (r = 1)
+      const ya1 = yOf(a1);
+      svg.appendChild(svgEl(`line`, { x1: m.left, y1: ya1, x2: W - m.right, y2: ya1, class: `series-context` }));
+      const ctxLbl = svgEl(`text`, { x: m.left + 6, y: ya1 - 6, class: `tick-label` });
+      ctxLbl.textContent = `Referencia constante (a₁ = ${fmtNum(a1, 0)})`;
+      svg.appendChild(ctxLbl);
+
+      // Baseline at 0
+      const y0 = yOf(0);
+      svg.appendChild(svgEl(`line`, { x1: m.left, y1: y0, x2: W - m.right, y2: y0, class: `baseline` }));
+
+      // X ticks
+      for (let n = 1; n <= N; n++) {
+        const xx = xOf(n);
+        const t = svgEl(`text`, { x: xx, y: H - m.bottom + 18, 'text-anchor': `middle`, class: `tick-label` });
+        t.textContent = `n=${n}`;
+        svg.appendChild(t);
+      }
+
+      // Arithmetic path (orange)
+      const pathA = arithPts.map(function (p, i) {
+        return (i === 0 ? `M ` : `L `) + xOf(p.n).toFixed(1) + ` ` + yOf(p.y).toFixed(1);
+      }).join(` `);
+      svg.appendChild(svgEl(`path`, { d: pathA, class: `series-story` }));
+
+      // Geometric path (blue)
+      const pathG = geomPts.map(function (p, i) {
+        return (i === 0 ? `M ` : `L `) + xOf(p.n).toFixed(1) + ` ` + yOf(p.y).toFixed(1);
+      }).join(` `);
+      svg.appendChild(svgEl(`path`, { d: pathG, class: `series-compare` }));
+
+      arithPts.forEach(function (p, i) {
+        svg.appendChild(svgEl(`circle`, { cx: xOf(p.n), cy: yOf(p.y), r: i === N - 1 ? 4.5 : 3, class: `series-story-end` }));
+      });
+      geomPts.forEach(function (p, i) {
+        svg.appendChild(svgEl(`circle`, { cx: xOf(p.n), cy: yOf(p.y), r: i === N - 1 ? 5 : 3.2, class: `series-compare-end` }));
+      });
+
+      // Direct end labels without collision
+      const lastA = arithPts[N - 1];
+      const lastG = geomPts[N - 1];
+      let yLabelA = yOf(lastA.y) + 4;
+      let yLabelG = yOf(lastG.y) + 4;
+      if (Math.abs(yLabelA - yLabelG) < 18) {
+        if (yLabelG <= yLabelA) { yLabelG -= 9; yLabelA += 9; }
+        else { yLabelA -= 9; yLabelG += 9; }
+      }
+
+      const lblA = svgEl(`text`, { x: xOf(N) + 10, y: yLabelA, class: `label-story` });
+      lblA.textContent = `Aritmética: ${fmtCompact(lastA.y)}`;
+      svg.appendChild(lblA);
+
+      const lblG = svgEl(`text`, { x: xOf(N) + 10, y: yLabelG, class: `label-compare` });
+      lblG.textContent = `Geométrica: ${fmtCompact(lastG.y)}`;
+      svg.appendChild(lblG);
+
+      // Update regime note and formula boxes
+      const noteEl = document.getElementById(`geom-regime-note`);
+      let regimeText = ``;
+      if (r > 1) {
+        regimeText = `Régimen r > 1 (r = ${fmtNum(r, 2)}): los términos crecen de forma exponencial y superan pronto a cualquier crecimiento lineal.`;
+      } else if (r === 1) {
+        regimeText = `Régimen r = 1: la sucesión es constante en bₙ = ${fmtNum(a1, 0)}.`;
+      } else if (r > 0 && r < 1) {
+        regimeText = `Régimen 0 < r < 1 (r = ${fmtNum(r, 2)}): los términos son todos positivos y decrecen amortiguándose hacia 0.`;
+      } else if (r === 0) {
+        regimeText = `Régimen r = 0: todos los términos a partir de b₂ se anulan.`;
+      } else if (r > -1 && r < 0) {
+        regimeText = `Régimen −1 < r < 0 (r = ${fmtNum(r, 2)}): los términos alternan de signo (+, −, +, −…) y su magnitud se acerca a 0.`;
+      } else if (r === -1) {
+        regimeText = `Régimen r = −1: la sucesión oscila indefinidamente entre +${fmtNum(a1, 0)} y −${fmtNum(a1, 0)}.`;
+      } else {
+        regimeText = `Régimen r < −1 (r = ${fmtNum(r, 2)}): oscilación explosiva; el signo se alterna mientras el valor absoluto crece sin límite.`;
+      }
+      if (noteEl) noteEl.textContent = regimeText;
+
+      const outA = document.getElementById(`comp-arith-out`);
+      const outG = document.getElementById(`comp-geom-out`);
+      renderLatex(outA, `a_{10} = ${fmtCompact(lastA.y)}`);
+      renderLatex(outG, `b_{10} = ${fmtCompact(lastG.y)}`);
+    }
+
+    // =========================================================================
+    // SECTION 4: SUMS (ARITHMETIC PAIRING + PYTHAGOREAN TREE)
+    // =========================================================================
+    function syncSumArithFromSlider(val) {
+      const n = Math.max(2, Math.min(10, Math.round(Number(val) || 6)));
+      const numEl = document.getElementById(`sum-arith-n-num`);
+      if (numEl) numEl.value = n;
+      appState.sumArithN = n;
+      renderSumArith();
+      saveAppState();
+    }
+
+    function syncSumArithFromNumber(val) {
+      const parsed = Math.round(Number(val));
+      if (!Number.isFinite(parsed)) return;
+      const n = Math.max(2, Math.min(10, parsed));
+      const slEl = document.getElementById(`sum-arith-n-slider`);
+      if (slEl) slEl.value = n;
+      appState.sumArithN = n;
+      renderSumArith();
+      saveAppState();
+    }
+
+    function toggleSumArithPair() {
+      appState.sumArithPaired = !appState.sumArithPaired;
+      const btn = document.getElementById(`sum-arith-pair-btn`);
+      if (btn) {
+        btn.setAttribute(`aria-pressed`, appState.sumArithPaired ? `true` : `false`);
+        btn.textContent = appState.sumArithPaired
+          ? `Ocultar copia invertida (a₁ + aₙ)`
+          : `Mostrar copia invertida (a₁ + aₙ)`;
+      }
+      renderSumArith();
+      saveAppState();
+    }
+
+    function renderSumArith() {
+      const svg = document.getElementById(`sum-arith-svg`);
+      if (!svg) return;
+      svg.innerHTML = ``;
+
+      const n = appState.sumArithN;
+      const paired = appState.sumArithPaired;
+      // Pentagonal step additions: a_k = 1 + 3(k-1) = 3k - 2 -> 1, 4, 7, 10, 13, 16...
+      const terms = [];
+      for (let k = 1; k <= n; k++) terms.push(3 * k - 2);
+      const pairSum = terms[0] + terms[n - 1]; // 1 + (3n - 2) = 3n - 1
+      const totalSn = (pairSum * n) / 2;
+
+      const m = { left: 52, right: 136, top: 28, bottom: 38 };
+      const W = 640, H = 260;
+      const plotW = W - m.left - m.right;
+      const plotH = H - m.top - m.bottom;
+      const maxHVal = pairSum;
+      const colW = plotW / n;
+      const barW = Math.max(16, colW - 8);
+
+      // Baseline
+      svg.appendChild(svgEl(`line`, { x1: m.left, y1: H - m.bottom, x2: W - m.right, y2: H - m.bottom, class: `baseline` }));
+
+      // Constant height reference line at a1 + an
+      const yTop = m.top;
+      if (paired) {
+        svg.appendChild(svgEl(`line`, { x1: m.left, y1: yTop, x2: W - m.right, y2: yTop, class: `gridline` }));
+        const topLbl = svgEl(`text`, { x: W - m.right + 10, y: yTop + 4, class: `label-compare` });
+        topLbl.textContent = `a₁ + a${n} = ${pairSum}`;
+        svg.appendChild(topLbl);
+      }
+
+      for (let i = 0; i < n; i++) {
+        const val = terms[i];
+        const compVal = terms[n - 1 - i];
+        const h1 = (val / maxHVal) * plotH;
+        const h2 = (compVal / maxHVal) * plotH;
+        const x = m.left + i * colW + (colW - barW) / 2;
+        const y1 = H - m.bottom - h1;
+
+        // Primary bar (orange)
+        svg.appendChild(svgEl(`rect`, {
+          x: x,
+          y: y1,
+          width: barW,
+          height: h1,
+          fill: `var(--data-1)`
+        }));
+
+        const valLbl = svgEl(`text`, {
+          x: x + barW / 2,
+          y: y1 + Math.min(16, h1 / 2 + 4),
+          'text-anchor': `middle`,
+          fill: `var(--on-primary)`,
+          'font-family': `var(--font-label)`,
+          'font-size': `11px`,
+          'font-weight': `500`
+        });
+        if (h1 >= 18) {
+          valLbl.textContent = String(val);
+          svg.appendChild(valLbl);
+        }
+
+        // Inverted companion bar (blue)
+        if (paired) {
+          svg.appendChild(svgEl(`rect`, {
+            x: x,
+            y: yTop,
+            width: barW,
+            height: Math.max(0, h2 - 2),
+            fill: `var(--data-2)`,
+            opacity: `0.78`
+          }));
+        }
+
+        // Tick
+        const tick = svgEl(`text`, {
+          x: x + barW / 2,
+          y: H - m.bottom + 18,
+          'text-anchor': `middle`,
+          class: `tick-label`
+        });
+        tick.textContent = `a${i + 1}`;
+        svg.appendChild(tick);
+      }
+
+      // Total label on right
+      const sumLbl = svgEl(`text`, { x: W - m.right + 10, y: H - m.bottom - 10, class: `label-story` });
+      sumLbl.textContent = `S${n} = ${totalSn}`;
+      svg.appendChild(sumLbl);
+
+      const fEl = document.getElementById(`sum-arith-formula`);
+      const rEl = document.getElementById(`sum-arith-result`);
+      renderLatex(fEl, `S_{${n}} = \\frac{(1 + ${terms[n - 1]})\\cdot ${n}}{2} = \\frac{${pairSum}\\cdot ${n}}{2} = ${totalSn}`);
+      if (rEl) rEl.textContent = `${n} columnas × altura constante ${pairSum}, dividido entre 2`;
+    }
+
+    function syncPythFromSlider(val) {
+      const n = Math.max(1, Math.min(7, Math.round(Number(val) || 6)));
+      const numEl = document.getElementById(`pyth-level-num`);
+      if (numEl) numEl.value = n;
+      appState.pythLevel = n;
+      renderPythagoras();
+      saveAppState();
+    }
+
+    function syncPythFromNumber(val) {
+      const parsed = Math.round(Number(val));
+      if (!Number.isFinite(parsed)) return;
+      const n = Math.max(1, Math.min(7, parsed));
+      const slEl = document.getElementById(`pyth-level-slider`);
+      if (slEl) slEl.value = n;
+      appState.pythLevel = n;
+      renderPythagoras();
+      saveAppState();
+    }
+
+    function renderPythagoras() {
+      const svg = document.getElementById(`pythagoras-svg`);
+      if (!svg) return;
+      svg.innerHTML = ``;
+
+      const maxLevel = appState.pythLevel;
+      const s0 = 72;
+      const cx0 = 320;
+      const cy0 = 304;
+
+      // Draw a square centered at its bottom-left corner rotated by angleDeg (0 = upright)
+      // Using bottom-left (bx, by) and edge vector (dx, dy) of length s
+      function drawSquare(bx, by, ux, uy, s, level) {
+        // Right vector: (ux, uy) * s; Up vector (in SVG y-down, -90 deg): (uy, -ux) * s
+        const p1x = bx, p1y = by;
+        const p2x = bx + ux * s, p2y = by + uy * s;
+        const vx = uy, vy = -ux;
+        const p3x = p2x + vx * s, p3y = p2y + vy * s;
+        const p4x = bx + vx * s, p4y = by + vy * s;
+
+        const isLatest = level === maxLevel;
+        const fill = isLatest
+          ? `var(--data-1)`
+          : (level === maxLevel - 1 ? `var(--data-2)` : `var(--surface-container-high)`);
+        const stroke = isLatest ? `var(--tertiary)` : `var(--on-surface)`;
+
+        svg.appendChild(svgEl(`polygon`, {
+          points: `${p1x.toFixed(1)},${p1y.toFixed(1)} ${p2x.toFixed(1)},${p2y.toFixed(1)} ${p3x.toFixed(1)},${p3y.toFixed(1)} ${p4x.toFixed(1)},${p4y.toFixed(1)}`,
+          fill: fill,
+          stroke: stroke,
+          'stroke-width': isLatest ? 1.4 : 0.9,
+          opacity: isLatest ? `0.95` : `0.85`
+        }));
+
+        if (level >= maxLevel) return;
+
+        // Top edge from p4 to p3. Right triangle on top (45-45-90): apex M
+        const midX = (p4x + p3x) / 2;
+        const midY = (p4y + p3y) / 2;
+        const half = s / 2;
+        const apexX = midX + vx * half;
+        const apexY = midY + vy * half;
+
+        const childSize = s * Math.SQRT1_2;
+        // Left child: base from p4 to apex
+        const lux = (apexX - p4x) / childSize;
+        const luy = (apexY - p4y) / childSize;
+        drawSquare(p4x, p4y, lux, luy, childSize, level + 1);
+
+        // Right child: base from apex to p3
+        const rux = (p3x - apexX) / childSize;
+        const ruy = (p3y - apexY) / childSize;
+        drawSquare(apexX, apexY, rux, ruy, childSize, level + 1);
+      }
+
+      drawSquare(cx0 - s0 / 2, cy0, 1, 0, s0, 1);
+
+      const added = Math.pow(2, maxLevel - 1);
+      const total = Math.pow(2, maxLevel) - 1;
+      const addedEl = document.getElementById(`pyth-added`);
+      const totalEl = document.getElementById(`pyth-total`);
+      const fEl = document.getElementById(`pyth-formula`);
+      if (addedEl) addedEl.textContent = String(added);
+      if (totalEl) totalEl.textContent = String(total);
+      renderLatex(fEl, `S_{${maxLevel}} = \\frac{1\\cdot(2^{${maxLevel}} - 1)}{2 - 1} = ${total}`);
+    }
+
+    // =========================================================================
+    // SECTION 5: PRACTICE WORKSHOP
+    // =========================================================================
+    function renderProblems() {
+      const grid = document.getElementById(`problems-grid`);
+      if (!grid) return;
+      grid.innerHTML = ``;
+
+      PROBLEMS.forEach(function (prob, idx) {
+        const isSolved = Boolean(appState.solved[prob.id]);
+        const savedVal = typeof appState.inputs[prob.id] === `string` ? appState.inputs[prob.id] : ``;
+
+        const card = document.createElement(`article`);
+        card.className = `problem-item`;
+        card.id = `card-${prob.id}`;
+
+        const meta = document.createElement(`div`);
+        meta.className = `problem-meta`;
+        meta.innerHTML = `<span class="kicker" style="margin:0;">Reto ${idx + 1} · ${prob.ref}</span>
+          <span id="status-${prob.id}" class="problem-status ${isSolved ? `is-solved` : ``}">${isSolved ? `Resuelto` : `Pendiente`}</span>`;
+
+        const body = document.createElement(`div`);
+        body.innerHTML = `<h3>${prob.title}</h3><p style="margin-bottom:0;">${prob.prompt}</p>`;
+
+        const controls = document.createElement(`div`);
+        controls.innerHTML = `
+          <div class="control-group" style="margin-bottom:var(--space-sm);">
+            <label class="field-label" for="input-${prob.id}">Tu respuesta (${prob.unit})</label>
+            <div class="problem-actions">
+              <input type="text" id="input-${prob.id}" inputmode="decimal" value="${savedVal}" oninput="onProblemInput('${prob.id}', this.value)">
+              <button type="button" class="btn-primary" onclick="checkProblem('${prob.id}')">Comprobar</button>
+            </div>
+          </div>
+          <div id="fb-${prob.id}" class="feedback-msg ${isSolved ? `is-ok` : ``}">${isSolved ? `Correcto: ${fmtNum(prob.answer, 2)}.` : ``}</div>
+          <div class="btn-row" style="margin-top:var(--space-xs);">
+            <button type="button" class="btn-chip" id="hint-btn-${prob.id}" aria-pressed="false" onclick="toggleProblemBox('${prob.id}', 'hint')">Ver pista</button>
+            <button type="button" class="btn-chip" id="sol-btn-${prob.id}" aria-pressed="false" onclick="toggleProblemBox('${prob.id}', 'sol')">Ver resolución</button>
+          </div>
+          <div id="hint-${prob.id}" class="solution-drawer" style="display:none; margin-top:var(--space-sm);"><strong>Pista:</strong> ${prob.hint}</div>
+          <div id="sol-${prob.id}" class="solution-drawer" style="display:none; margin-top:var(--space-sm);"><strong>Resolución:</strong> ${prob.solution}</div>
+        `;
+
+        card.appendChild(meta);
+        card.appendChild(body);
+        card.appendChild(controls);
+        grid.appendChild(card);
+      });
+
+      updateProgressSummary();
+    }
+
+    function onProblemInput(id, val) {
+      appState.inputs[id] = val;
+      saveAppState();
+    }
+
+    function checkProblem(id) {
+      const prob = PROBLEMS.find(function (p) { return p.id === id; });
+      const inp = document.getElementById(`input-${id}`);
+      const fb = document.getElementById(`fb-${id}`);
+      const status = document.getElementById(`status-${id}`);
+      if (!prob || !inp || !fb) return;
+
+      const userVal = parseSpanishNumber(inp.value);
+      appState.inputs[id] = inp.value;
+
+      if (!Number.isFinite(userVal)) {
+        fb.className = `feedback-msg is-err`;
+        fb.textContent = `Introduce un número válido antes de comprobar (puedes usar coma o punto decimal).`;
+        return;
+      }
+
+      if (Math.abs(userVal - prob.answer) <= prob.tol) {
+        appState.solved[id] = true;
+        fb.className = `feedback-msg is-ok`;
+        fb.textContent = `Correcto: la respuesta es ${fmtNum(prob.answer, 2)}.`;
+        if (status) {
+          status.textContent = `Resuelto`;
+          status.className = `problem-status is-solved`;
+        }
+      } else {
+        fb.className = `feedback-msg is-err`;
+        fb.textContent = `No coincide todavía (${fmtNum(userVal, 2)}). Revisa los pasos o abre la pista.`;
+      }
+
+      updateProgressSummary();
+      saveAppState();
+    }
+
+    function toggleProblemBox(id, kind) {
+      const box = document.getElementById(`${kind}-${id}`);
+      const btn = document.getElementById(`${kind}-btn-${id}`);
+      if (!box || !btn) return;
+      const isOpen = box.style.display !== `none`;
+      box.style.display = isOpen ? `none` : `block`;
+      btn.setAttribute(`aria-pressed`, isOpen ? `false` : `true`);
+    }
+
+    function updateProgressSummary() {
+      const count = PROBLEMS.filter(function (p) { return Boolean(appState.solved[p.id]); }).length;
+      const countEl = document.getElementById(`progress-count`);
+      const noteEl = document.getElementById(`progress-note`);
+      const fillEl = document.getElementById(`progress-bar-fill`);
+
+      if (countEl) countEl.textContent = `${count} / ${PROBLEMS.length}`;
+      if (fillEl) fillEl.style.width = `${Math.round((count / PROBLEMS.length) * 100)}%`;
+      if (noteEl) {
+        if (count === 0) noteEl.textContent = `Aún no has resuelto ningún problema. Empieza por el reto 1.`;
+        else if (count < PROBLEMS.length) noteEl.textContent = `Llevas ${count} de ${PROBLEMS.length} retos completados. Tu avance se guarda automáticamente.`;
+        else noteEl.textContent = `Has completado los 8 retos del cuaderno de sucesiones.`;
+      }
+    }
+
+    function handleResetProgress(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Pulsa de nuevo para confirmar`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Reiniciar progreso`;
+      appState.solved = {};
+      appState.inputs = {};
+      renderProblems();
+      saveAppState();
+    }
+
+    // =========================================================================
+    // SCROLL REVEAL & INITIALIZATION
+    // =========================================================================
+    function syncAllControlsFromState() {
+      const pS = document.getElementById(`pablo-n-slider`);
+      const pN = document.getElementById(`pablo-n-num`);
+      const pBtn = document.getElementById(`pablo-double-btn`);
+      if (pS) pS.value = appState.pabloN;
+      if (pN) pN.value = appState.pabloN;
+      if (pBtn) {
+        pBtn.setAttribute(`aria-pressed`, appState.pabloDouble ? `true` : `false`);
+        pBtn.textContent = appState.pabloDouble ? `Ocultar rectángulo doble n(n+1)` : `Mostrar rectángulo doble n(n+1)`;
+      }
+
+      const a1S = document.getElementById(`arith-a1-slider`);
+      const a1N = document.getElementById(`arith-a1-num`);
+      const dS = document.getElementById(`arith-d-slider`);
+      const dN = document.getElementById(`arith-d-num`);
+      if (a1S) a1S.value = Math.max(-20, Math.min(40, appState.arithA1));
+      if (a1N) a1N.value = appState.arithA1;
+      if (dS) dS.value = Math.max(-6, Math.min(10, appState.arithD));
+      if (dN) dN.value = appState.arithD;
+      setArithPresetChip(appState.arithPreset);
+
+      const cDS = document.getElementById(`comp-d-slider`);
+      const cDN = document.getElementById(`comp-d-num`);
+      const cRS = document.getElementById(`comp-r-slider`);
+      const cRN = document.getElementById(`comp-r-num`);
+      if (cDS) cDS.value = Math.max(-5, Math.min(20, appState.compD));
+      if (cDN) cDN.value = appState.compD;
+      if (cRS) cRS.value = Math.max(-1.5, Math.min(2.1, appState.compR));
+      if (cRN) cRN.value = appState.compR;
+      setGeomPresetChip(appState.geomPreset);
+
+      const saS = document.getElementById(`sum-arith-n-slider`);
+      const saN = document.getElementById(`sum-arith-n-num`);
+      const saBtn = document.getElementById(`sum-arith-pair-btn`);
+      if (saS) saS.value = appState.sumArithN;
+      if (saN) saN.value = appState.sumArithN;
+      if (saBtn) {
+        saBtn.setAttribute(`aria-pressed`, appState.sumArithPaired ? `true` : `false`);
+        saBtn.textContent = appState.sumArithPaired ? `Ocultar copia invertida (a₁ + aₙ)` : `Mostrar copia invertida (a₁ + aₙ)`;
+      }
+
+      const pyS = document.getElementById(`pyth-level-slider`);
+      const pyN = document.getElementById(`pyth-level-num`);
+      if (pyS) pyS.value = appState.pythLevel;
+      if (pyN) pyN.value = appState.pythLevel;
+    }
+
+    function setupScrollReveal() {
+      const items = document.querySelectorAll(`.reveal`);
+      if (!(`IntersectionObserver` in window)) {
+        items.forEach(function (el) { el.classList.add(`is-visible`); });
+        return;
+      }
+      const obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add(`is-visible`);
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+      items.forEach(function (el) { obs.observe(el); });
+    }
+
+    async function initApp() {
+      await loadAppState();
+      syncAllControlsFromState();
+
+      if (typeof window.renderMathInElement === `function`) {
+        window.renderMathInElement(document.body, {
+          delimiters: [
+            { left: `\\(`, right: `\\)`, display: false },
+            { left: `\\[`, right: `\\]`, display: true }
+          ],
+          throwOnError: false
+        });
+      }
+
+      renderPablo();
+      renderFibonacci();
+      renderArith();
+      updateArithInterp();
+      renderCompare();
+      renderSumArith();
+      renderPythagoras();
+      renderProblems();
+      setupScrollReveal();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
